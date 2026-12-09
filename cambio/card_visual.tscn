@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://ckdu37efrj43e"]
+
+[ext_resource type="Script" uid="uid://bcu1pg6qxkeoq" path="res://card_visual.gd" id="1_h3qgr"]
+
+[node name="CardVisual" type="Button" unique_id=221044880]
+custom_minimum_size = Vector2(100, 150)
+offset_right = 8.0
+offset_bottom = 8.0
+text = "?"
+script = ExtResource("1_h3qgr")
