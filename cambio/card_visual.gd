@@ -15,6 +15,9 @@ func update_visual():
 		text = "?"
 		
 func peek_card(duration: float = 3.0):
+	if face_up or card == null:
+		return
+	
 	face_up = true
 	update_visual()
 	
