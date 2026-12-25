@@ -10,11 +10,18 @@ var computer_hand: Array[Card] = []
 var player_visuals: Array[CardVisual] = []
 var computer_visuals: Array[CardVisual] = []
 
+var discard_pile: Array[Card] = []
+var drawn_card: Card = null
+
+var draw_button: Button
+var discard_button: Button
+
 func _ready():
 	deck.shuffle_deck()
 	deal_cards()
 	display_cards()
 	starting_peek()
+	create_piles()
 	
 func deal_cards():
 	for i in range(4):
@@ -32,6 +39,7 @@ func display_cards():
 		var player_card = CARD_SCENE.instantiate()
 		add_child(player_card)
 		player_card.setup(player_hand[i])
+		player_card.pressed.connect(on_player_card_pressed.bind(i))
 		
 		player_card.position = Vector2(
 			center_x - 105 + column * 110,
@@ -54,3 +62,59 @@ func display_cards():
 func starting_peek():
 	player_visuals[2].peek_card(5.0)
 	player_visuals[3].peek_card(5.0)
+
+func create_piles():
+	var screen_size = get_viewport_rect().size
+	var center =  screen_size / 2
+	
+	draw_button = Button.new()
+	draw_button.custom_minimum_size = Vector2(100, 150)
+	draw_button.position = center + Vector2(-200, -75)
+	draw_button.text = "DRAW\n" + str(deck.cards.size())
+	add_child(draw_button)
+	
+	discard_button = Button.new()
+	discard_button.custom_minimum_size = Vector2(100, 150)
+	discard_button.position = center + Vector2(100, -75)
+	discard_button.text = "DISCARD\nEMPTY"
+	add_child(discard_button)
+	
+	draw_button.pressed.connect(on_draw_pressed)
+	discard_button.pressed.connect(on_discard_pressed)
+	
+func on_draw_pressed():
+	print("You clicked the draw pile!")
+	if drawn_card != null:
+		return
+		
+	drawn_card = deck.draw_card()
+	
+	if drawn_card == null:
+		return
+		
+	draw_button.text = str(drawn_card.rank) + "\n" + drawn_card.suit
+	
+func discard_card(card: Card):
+	discard_pile.append(card)
+	
+	discard_button.text = str(card.rank) + "\n" + card.suit
+	
+	drawn_card = null
+	
+	draw_button.text = "DRAW\n" + str(deck.cards.size())
+	
+	
+func on_discard_pressed():
+	if drawn_card == null:
+		return
+	
+	discard_card(drawn_card)
+	
+func on_player_card_pressed(index: int):
+	if drawn_card == null:
+		return
+		
+	var old_card = player_hand[index]
+	player_hand[index] = drawn_card
+	player_visuals[index].setup(drawn_card)
+	discard_card(old_card)
