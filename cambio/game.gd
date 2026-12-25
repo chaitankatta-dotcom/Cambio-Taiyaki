@@ -16,12 +16,20 @@ var drawn_card: Card = null
 var draw_button: Button
 var discard_button: Button
 
+enum Turn {
+	STARTING_PEEK,
+	PLAYER,
+	COMPUTER
+}
+
+var current_turn: Turn = Turn.STARTING_PEEK
+
 func _ready():
 	deck.shuffle_deck()
 	deal_cards()
 	display_cards()
-	starting_peek()
 	create_piles()
+	starting_peek()
 	
 func deal_cards():
 	for i in range(4):
@@ -60,8 +68,12 @@ func display_cards():
 		computer_visuals.append(computer_card)
 	
 func starting_peek():
+	draw_button.text = "Memorize!"
+	
 	player_visuals[2].peek_card(5.0)
-	player_visuals[3].peek_card(5.0)
+	await player_visuals[3].peek_card(5.0)
+	
+	start_player_turn()
 
 func create_piles():
 	var screen_size = get_viewport_rect().size
@@ -93,6 +105,18 @@ func on_draw_pressed():
 		return
 		
 	draw_button.text = str(drawn_card.rank) + "\n" + drawn_card.suit
+	if current_turn != Turn.PLAYER:
+		return
+		
+	if drawn_card != null:
+		return
+		
+	drawn_card = deck.draw_card()
+	if drawn_card == null:
+		draw_button.text = "EMPTY"	
+		return
+		
+	draw_button.text = str(drawn_card.rank) + "\n" + drawn_card.suit
 	
 func discard_card(card: Card):
 	discard_pile.append(card)
@@ -109,6 +133,7 @@ func on_discard_pressed():
 		return
 	
 	discard_card(drawn_card)
+	computer_turn()
 	
 func on_player_card_pressed(index: int):
 	if drawn_card == null:
@@ -118,3 +143,29 @@ func on_player_card_pressed(index: int):
 	player_hand[index] = drawn_card
 	player_visuals[index].setup(drawn_card)
 	discard_card(old_card)
+	computer_turn()
+
+func start_player_turn():
+	current_turn = Turn.PLAYER
+	draw_button.text = "DRAW\n" + str(deck.cards.size())
+	
+	print("Your turn!")
+	
+func computer_turn():
+	current_turn = Turn.COMPUTER
+	
+	print("Computer's turn!")
+	
+	draw_button.text = "Computer\nThinking..."
+	
+	await get_tree().create_timer(2.0).timeout
+	var computer_draw = deck.draw_card()
+	
+	if computer_draw == null:
+		draw_button.text = "EMPTY"
+		return
+		
+	discard_card(computer_draw)
+	print("Computer discarded a card?!")
+	
+	start_player_turn()
