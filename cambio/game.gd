@@ -167,14 +167,20 @@ func computer_turn():
 	start_player_turn()
 
 func calculate_score(hand: Array[Card]) -> float:
-	if hand.is_empty():
-		return -0.5
 	
 	var total_points: float = 0.0
+	var card_count: int = 0
 	
 	for card in hand:
+		if card == null:
+			continue
+			
+		card_count += 1
 		total_points += card.points
-	return total_points
+	if card_count == 0:
+		return -0.5
+	else:
+		return total_points
 
 func _unhandled_input(event: InputEvent):
 	if event.is_action_pressed("restart"):
@@ -194,6 +200,10 @@ func attempt_burn(index: int):
 	var selected_player_card = player_hand[index]
 	var top_card_discard_pile = discard_pile.back()
 	if selected_player_card.rank == top_card_discard_pile.rank:
+		discard_pile.append(selected_player_card)
+		discard_button.text = selected_player_card.get_display_text()
+		player_visuals[index].hide()
+		player_hand[index] = null
 		print("Successful burn!")
 	else:
 		print("Incorrect burn! Penalty card!")
