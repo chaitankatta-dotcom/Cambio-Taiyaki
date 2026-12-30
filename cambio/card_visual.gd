@@ -11,7 +11,7 @@ func setup(new_card: Card):
 	
 func update_visual():
 	if face_up:
-		text = str(card.rank) + "\n" + card.suit
+		text = card.get_display_text()
 	else:
 		text = "?"
 		

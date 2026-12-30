@@ -47,3 +47,27 @@ func calculate_points() -> int:
 		return 10
 		
 	return rank
+
+func get_rank_name() -> String:
+	if rank == 0:
+		return "Joker"
+	
+	if rank == 1:
+		return "A"
+		
+	if rank == 11:
+		return "J"
+		
+	if rank == 12:
+		return "Q"
+		
+	if rank == 13:
+		return "K"
+	
+	return str(rank)	
+
+func get_display_text() -> String:
+	if rank == 0:
+		return "Joker"
+	else:
+		return get_rank_name() + ("\n") + suit

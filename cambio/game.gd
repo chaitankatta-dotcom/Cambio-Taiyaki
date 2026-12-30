@@ -96,15 +96,6 @@ func create_piles():
 	
 func on_draw_pressed():
 	print("You clicked the draw pile!")
-	if drawn_card != null:
-		return
-		
-	drawn_card = deck.draw_card()
-	
-	if drawn_card == null:
-		return
-		
-	draw_button.text = str(drawn_card.rank) + "\n" + drawn_card.suit
 	if current_turn != Turn.PLAYER:
 		return
 		
@@ -116,12 +107,12 @@ func on_draw_pressed():
 		draw_button.text = "EMPTY"	
 		return
 		
-	draw_button.text = str(drawn_card.rank) + "\n" + drawn_card.suit
+	draw_button.text = drawn_card.get_display_text()# + "\n" + drawn_card.suit
 	
 func discard_card(card: Card):
 	discard_pile.append(card)
 	
-	discard_button.text = str(card.rank) + "\n" + card.suit
+	discard_button.text = card.get_display_text()# + "\n" + card.suit
 	
 	drawn_card = null
 	
