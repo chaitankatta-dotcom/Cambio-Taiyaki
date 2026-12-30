@@ -31,6 +31,7 @@ func _ready():
 	create_piles()
 	starting_peek()
 	
+	
 func deal_cards():
 	for i in range(4):
 		player_hand.append(deck.draw_card())
@@ -160,3 +161,13 @@ func computer_turn():
 	print("Computer discarded a card?!")
 	
 	start_player_turn()
+
+func calculate_score(hand: Array[Card]) -> float:
+	if hand.is_empty():
+		return -0.5
+	
+	var total_points: float = 0.0
+	
+	for card in hand:
+		total_points += card.points
+	return total_points
