@@ -16,6 +16,7 @@ var drawn_card: Card = null
 var draw_button: Button
 var discard_button: Button
 
+@onready var turn_label: Label = $TurnLabel
 enum Turn {
 	STARTING_PEEK,
 	PLAYER,
@@ -49,6 +50,7 @@ func display_cards():
 		add_child(player_card)
 		player_card.setup(player_hand[i])
 		player_card.pressed.connect(on_player_card_pressed.bind(i))
+		player_card.gui_input.connect(on_player_card_input.bind(i))
 		
 		player_card.position = Vector2(
 			center_x - 105 + column * 110,
@@ -70,6 +72,7 @@ func display_cards():
 	
 func starting_peek():
 	draw_button.text = "Memorize!"
+	turn_label.text = "Memorize your cards!"
 	
 	player_visuals[2].peek_card(5.0)
 	await player_visuals[3].peek_card(5.0)
@@ -140,13 +143,14 @@ func on_player_card_pressed(index: int):
 func start_player_turn():
 	current_turn = Turn.PLAYER
 	draw_button.text = "DRAW\n" + str(deck.cards.size())
-	
+	turn_label.text = "Your turn!"
 	print("Your turn!")
 	
 func computer_turn():
 	current_turn = Turn.COMPUTER
 	
 	print("Computer's turn!")
+	turn_label.text = "Computer's turn!"
 	
 	draw_button.text = "Computer\nThinking..."
 	
@@ -171,3 +175,25 @@ func calculate_score(hand: Array[Card]) -> float:
 	for card in hand:
 		total_points += card.points
 	return total_points
+
+func _unhandled_input(event: InputEvent):
+	if event.is_action_pressed("restart"):
+		return get_tree().reload_current_scene()
+
+func on_player_card_input(event: InputEvent, index: int):
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			if event.pressed:
+				print("Attempting to burn card ", index)
+				attempt_burn(index)
+
+func attempt_burn(index: int):
+	if discard_pile.is_empty():
+		return
+
+	var selected_player_card = player_hand[index]
+	var top_card_discard_pile = discard_pile.back()
+	if selected_player_card.rank == top_card_discard_pile.rank:
+		print("Successful burn!")
+	else:
+		print("Incorrect burn! Penalty card!")
