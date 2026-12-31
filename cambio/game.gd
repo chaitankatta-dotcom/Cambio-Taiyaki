@@ -225,5 +225,17 @@ func give_penalty_card():
 		add_child(new_visual)
 		new_visual.setup(penalty_card)
 		player_visuals.append(new_visual)
+		new_visual.pressed.connect(on_player_card_pressed.bind(new_index))
+		new_visual.gui_input.connect(on_player_card_input.bind(new_index))
+		var extra_index = new_index - 4
+		var column = floori(extra_index / 2.0)
+		var row = 1 - (extra_index % 2)
+		var screen_size = get_viewport_rect().size
+		var center_x = screen_size.x / 2
+		 
+		new_visual.position = Vector2(
+			center_x + 210 + column * 110,
+			screen_size.y - 320 + row * 160
+		)
 	print("Penalty card recieved!")
 		
