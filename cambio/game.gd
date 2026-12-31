@@ -206,4 +206,24 @@ func attempt_burn(index: int):
 		player_hand[index] = null
 		print("Successful burn!")
 	else:
+		give_penalty_card()
 		print("Incorrect burn! Penalty card!")
+
+func give_penalty_card():
+	var penalty_card = deck.draw_card()
+	if penalty_card == null:
+		return
+	var empty_slot = player_hand.find(null)
+	if empty_slot != -1:
+		player_hand[empty_slot] = penalty_card
+		player_visuals[empty_slot].setup(penalty_card)
+		player_visuals[empty_slot].show()
+	else:
+		player_hand.append(penalty_card)
+		var new_index = player_hand.size() - 1
+		var new_visual = CARD_SCENE.instantiate()
+		add_child(new_visual)
+		new_visual.setup(penalty_card)
+		player_visuals.append(new_visual)
+	print("Penalty card recieved!")
+		
