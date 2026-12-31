@@ -167,22 +167,35 @@ func computer_turn():
 	else:
 		turn_label.text = "Computer's turn!"
 	
-	print("Computer's turn!")
-	turn_label.text = "Computer's turn!"
-	
 	draw_button.text = "Computer\nThinking..."
 	
 	await get_tree().create_timer(2.0).timeout
+	
 	var computer_draw = deck.draw_card()
 	
-	if computer_draw == null:
-		draw_button.text = "EMPTY"
-		return
-		
-	discard_card(computer_draw)
-	print("Computer discarded a card?!")
+	#current_turn = Turn.COMPUTER
 	
-	start_player_turn()
+	#if cambio_called:
+	#	turn_label.text = "Computer's final turn!"
+	#else:
+	#	turn_label.text = "Computer's turn!"
+	
+	#print("Computer's turn!")
+	#turn_label.text = "Computer's turn!"
+	
+	#draw_button.text = "Computer\nThinking..."
+	
+	#await get_tree().create_timer(2.0).timeout
+	#var computer_draw = deck.draw_card()
+	
+	#if computer_draw == null:
+	#	draw_button.text = "EMPTY"
+	#	return
+		
+	#discard_card(computer_draw)
+	#print("Computer discarded a card?!")
+	
+	#start_player_turn()
 
 func calculate_score(hand: Array[Card]) -> float:
 	
@@ -214,7 +227,11 @@ func on_player_card_input(event: InputEvent, index: int):
 func attempt_burn(index: int):
 	if discard_pile.is_empty():
 		return
-
+	if player_hand[index] == null:
+		return
+	if discard_pile.is_empty():
+		return
+	
 	var selected_player_card = player_hand[index]
 	var top_card_discard_pile = discard_pile.back()
 	if selected_player_card.rank == top_card_discard_pile.rank:
