@@ -162,6 +162,11 @@ func start_player_turn():
 func computer_turn():
 	current_turn = Turn.COMPUTER
 	
+	if cambio_called:
+		turn_label.text = "Computer's final turn!"
+	else:
+		turn_label.text = "Computer's turn!"
+	
 	print("Computer's turn!")
 	turn_label.text = "Computer's turn!"
 	
@@ -274,3 +279,41 @@ func call_cambio():
 		turn_label.text = "Cambio! Finish your turn!"
 	else:
 		computer_turn()
+
+func finish_round():
+	current_turn = Turn.GAME_OVER
+	
+	draw_button.disabled = true
+	discard_button.disabled = true
+	cambio_button.disabled = true
+	
+	draw_button.text = "Round over!"
+	
+	for visual in player_visuals + computer_visuals:
+		if visual.visible:
+			visual.face_up = true
+			visual.update_visual()
+			visual.disabled = true
+			
+	var player_score = calculate_score(player_hand)
+	var computer_score = calculate_score(computer_hand)
+	var result = ""
+	
+	if player_score < computer_score:
+		result = "You win!"
+	elif computer_score < player_score:
+		result = "Computer wins!"
+	else:
+		result = "It's a tie!"
+		
+	turn_label.text = result
+	turn_label.text += "\nYour score: " + str(player_score)
+	turn_label.text += "\nComputer score: " + str(computer_score)
+	turn_label.text += "\nPress R to restart"
+	
+	print(result)
+	print("Player score: ", player_score)
+	print("Computer score: ", computer_score)
+	
+	
+			
