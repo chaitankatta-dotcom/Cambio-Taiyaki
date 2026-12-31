@@ -16,11 +16,14 @@ var drawn_card: Card = null
 var draw_button: Button
 var discard_button: Button
 
+var cambio_button: Button
+var cambio_called: bool = false
 @onready var turn_label: Label = $TurnLabel
 enum Turn {
 	STARTING_PEEK,
 	PLAYER,
-	COMPUTER
+	COMPUTER,
+	GAME_OVER
 }
 
 var current_turn: Turn = Turn.STARTING_PEEK
@@ -98,6 +101,15 @@ func create_piles():
 	draw_button.pressed.connect(on_draw_pressed)
 	discard_button.pressed.connect(on_discard_pressed)
 	
+	cambio_button = Button.new()
+	cambio_button.text = "Call Cambio"
+	cambio_button.custom_minimum_size = Vector2(160, 50)
+	cambio_button.position = Vector2(20, 140)
+	cambio_button.disabled = true
+	add_child(cambio_button)
+	
+	cambio_button.pressed.connect(call_cambio)
+	
 func on_draw_pressed():
 	print("You clicked the draw pile!")
 	if current_turn != Turn.PLAYER:
@@ -144,6 +156,7 @@ func start_player_turn():
 	current_turn = Turn.PLAYER
 	draw_button.text = "DRAW\n" + str(deck.cards.size())
 	turn_label.text = "Your turn!"
+	cambio_button.disabled = cambio_called
 	print("Your turn!")
 	
 func computer_turn():
@@ -238,4 +251,26 @@ func give_penalty_card():
 			screen_size.y - 320 + row * 160
 		)
 	print("Penalty card recieved!")
+	
+func call_cambio():
+	if cambio_called:
+		return
+	
+	if current_turn == Turn.STARTING_PEEK:
+		return
 		
+	if current_turn == Turn.GAME_OVER:
+		return
+	
+	cambio_called = true
+	cambio_button.disabled = true
+	
+	print("You Called Cambio!")
+	#turn_label.text = "You Called Cambio!"
+	
+	if current_turn == Turn.COMPUTER:
+		turn_label.text = "Computer's final turn!"
+	elif drawn_card != null:
+		turn_label.text = "Cambio! Finish your turn!"
+	else:
+		computer_turn()
