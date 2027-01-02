@@ -22,6 +22,8 @@ var cambio_called: bool = false
 enum Turn {
 	STARTING_PEEK,
 	PLAYER,
+	PICK_SELF,
+	PEEKING,
 	COMPUTER,
 	GAME_OVER
 }
@@ -139,18 +141,38 @@ func on_discard_pressed():
 	if drawn_card == null:
 		return
 	
+	var power = drawn_card.power
 	discard_card(drawn_card)
+	if power == Card.Power.PEEK_SELF and player_hand.count(null) < player_hand.size():
+		current_turn = Turn.PICK_SELF
+		turn_label.text =  "Choose one of your cars to peek!"
+		return
+		
 	computer_turn()
-	
+		
 func on_player_card_pressed(index: int):
+	if player_hand[index] == null:
+		return
+	
+	if current_turn == Turn.PICK_SELF:
+		current_turn = Turn.PEEKING
+		turn_label.text = "Memorize your card!"
+		
+		await player_visuals[index].peek_card(3.0)
+		
+		computer_turn()
+		return
+		
 	if drawn_card == null:
 		return
 		
 	var old_card = player_hand[index]
 	player_hand[index] = drawn_card
 	player_visuals[index].setup(drawn_card)
+	
 	discard_card(old_card)
 	computer_turn()
+		
 
 func start_player_turn():
 	current_turn = Turn.PLAYER
@@ -158,6 +180,7 @@ func start_player_turn():
 	turn_label.text = "Your turn!"
 	cambio_button.disabled = cambio_called
 	print("Your turn!")
+	check_auto_cambio()
 	
 func computer_turn():
 	current_turn = Turn.COMPUTER
@@ -173,29 +196,13 @@ func computer_turn():
 	
 	var computer_draw = deck.draw_card()
 	
-	#current_turn = Turn.COMPUTER
+	if computer_draw != null:
+		discard_card(computer_draw)
 	
-	#if cambio_called:
-	#	turn_label.text = "Computer's final turn!"
-	#else:
-	#	turn_label.text = "Computer's turn!"
-	
-	#print("Computer's turn!")
-	#turn_label.text = "Computer's turn!"
-	
-	#draw_button.text = "Computer\nThinking..."
-	
-	#await get_tree().create_timer(2.0).timeout
-	#var computer_draw = deck.draw_card()
-	
-	#if computer_draw == null:
-	#	draw_button.text = "EMPTY"
-	#	return
-		
-	#discard_card(computer_draw)
-	#print("Computer discarded a card?!")
-	
-	#start_player_turn()
+	if cambio_called or computer_draw == null:
+		finish_round()
+	else:
+		start_player_turn()
 
 func calculate_score(hand: Array[Card]) -> float:
 	
@@ -225,7 +232,7 @@ func on_player_card_input(event: InputEvent, index: int):
 				attempt_burn(index)
 
 func attempt_burn(index: int):
-	if discard_pile.is_empty():
+	if current_turn == Turn.GAME_OVER:
 		return
 	if player_hand[index] == null:
 		return
@@ -239,6 +246,7 @@ func attempt_burn(index: int):
 		discard_button.text = selected_player_card.get_display_text()
 		player_visuals[index].hide()
 		player_hand[index] = null
+		check_auto_cambio()
 		print("Successful burn!")
 	else:
 		give_penalty_card()
@@ -332,5 +340,12 @@ func finish_round():
 	print("Player score: ", player_score)
 	print("Computer score: ", computer_score)
 	
+func check_auto_cambio():
+	if current_turn != Turn.PLAYER:
+		return
 	
+	if drawn_card != null:
+		return
+	if player_hand.count(null) == player_hand.size():
+		call_cambio()
 			
