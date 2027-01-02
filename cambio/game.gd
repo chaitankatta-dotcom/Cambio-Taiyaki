@@ -23,6 +23,7 @@ enum Turn {
 	STARTING_PEEK,
 	PLAYER,
 	PICK_SELF,
+	PICK_OPPONENT,
 	PEEKING,
 	COMPUTER,
 	GAME_OVER
@@ -67,6 +68,7 @@ func display_cards():
 		var computer_card = CARD_SCENE.instantiate()
 		add_child(computer_card)
 		computer_card.setup(computer_hand[i])
+		computer_card.pressed.connect(on_computer_card_pressed.bind(i))
 		
 		computer_card.position = Vector2(
 			center_x - 105 + column * 110,
@@ -122,7 +124,7 @@ func on_draw_pressed():
 		
 	drawn_card = deck.draw_card()
 	if drawn_card == null:
-		draw_button.text = "EMPTY"	
+		finish_round()
 		return
 		
 	draw_button.text = drawn_card.get_display_text()# + "\n" + drawn_card.suit
@@ -145,9 +147,13 @@ func on_discard_pressed():
 	discard_card(drawn_card)
 	if power == Card.Power.PEEK_SELF and player_hand.count(null) < player_hand.size():
 		current_turn = Turn.PICK_SELF
-		turn_label.text =  "Choose one of your cars to peek!"
+		turn_label.text =  "Choose one of your cards to peek!"
 		return
 		
+	if power == Card.Power.PEEK_OPPONENT and computer_hand.count(null) < player_hand.size():
+		current_turn = Turn.PICK_OPPONENT
+		turn_label.text = "Choose a computer card to peek!"
+		return	
 	computer_turn()
 		
 func on_player_card_pressed(index: int):
@@ -236,6 +242,9 @@ func attempt_burn(index: int):
 		return
 	if player_hand[index] == null:
 		return
+	if current_turn == Turn.PICK_SELF and player_hand.count(null) ==  player_hand.size():
+		computer_turn()
+		return
 	if discard_pile.is_empty():
 		return
 	
@@ -280,7 +289,10 @@ func give_penalty_card():
 			center_x + 210 + column * 110,
 			screen_size.y - 320 + row * 160
 		)
-	print("Penalty card recieved!")
+	if current_turn == Turn.PLAYER and drawn_card == null:
+		draw_button.text = "DRAW\n" + str(deck.cards.size())
+		
+	print("Penalty card received!")
 	
 func call_cambio():
 	if cambio_called:
@@ -294,6 +306,8 @@ func call_cambio():
 	
 	cambio_called = true
 	cambio_button.disabled = true
+	if current_turn in [Turn.PICK_SELF, Turn.PICK_OPPONENT, Turn.PEEKING]:
+		return
 	
 	print("You Called Cambio!")
 	#turn_label.text = "You Called Cambio!"
@@ -304,6 +318,8 @@ func call_cambio():
 		turn_label.text = "Cambio! Finish your turn!"
 	else:
 		computer_turn()
+		
+	
 
 func finish_round():
 	current_turn = Turn.GAME_OVER
@@ -349,3 +365,15 @@ func check_auto_cambio():
 	if player_hand.count(null) == player_hand.size():
 		call_cambio()
 			
+func on_computer_card_pressed(index: int):
+	if current_turn != Turn.PICK_OPPONENT:
+		return
+	if computer_hand[index] == null:
+		return
+	
+	current_turn = Turn.PEEKING
+	turn_label.text = "Memorize the computer's card!"
+	
+	await computer_visuals[index].peek_card(3.0)
+	
+	computer_turn()

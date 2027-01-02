@@ -6,8 +6,8 @@ var face_up: bool = false
 
 func setup(new_card: Card):
 	card = new_card
-	update_visual()
 	face_up = false
+	update_visual()
 	
 func update_visual():
 	if face_up:
